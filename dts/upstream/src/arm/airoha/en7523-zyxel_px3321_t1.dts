@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/dts-v1/;
+
+/* Bootloader installs ATF here */
+/memreserve/ 0x80000000 0x200000;
+
+#include <dt-bindings/input/linux-event-codes.h>
+#include "en7523.dtsi"
+
+/ {
+	model = "Zyxel PX3321-T1";
+	compatible = "zyxel,px3321-t1", "airoha,en7523";
+
+	aliases {
+		serial0 = &uart1;
+	};
+
+	chosen {
+		bootargs = "console=ttyS0,115200 earlycon";
+		stdout-path = "serial0:115200n8";
+		linux,usable-memory-range = <0x80200000 0x1fe00000>;
+	};
+
+	keys {
+		compatible = "gpio-keys-polled";
+		poll-interval = <100>;
+
+		reset {
+			label = "reset";
+			linux,code = <KEY_RESTART>;
+			gpios = <&pinctrl 0 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+			debounce-interval = <60>;
+		};
+
+		wps {
+			label = "wps";
+			linux,code = <KEY_WPS_BUTTON>;
+			gpios = <&pinctrl 7 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+			debounce-interval = <60>;
+		};
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		// Power (11) - green:power
+		led_power: led@11 {
+			label = "green:power";
+			gpios = <&pinctrl 11 GPIO_ACTIVE_LOW>;
+			default-state = "on";
+		};
+
+		// Internet/Inet (1) - green:wan_online
+		led@1 {
+			label = "green:wan_online";
+			gpios = <&pinctrl 1 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
+		// PON (10) - green:status (pon)
+		led@10 {
+			label = "green:status";
+			gpios = <&pinctrl 10 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
+		// LOS (3) - red:status-1 (los, ACTIVE_HIGH)
+		led@3 {
+			label = "red:status-1";
+			gpios = <&pinctrl 3 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+
+		// WLAN 2.4G (6) - green:wlan
+		led@6 {
+			label = "green:wlan";
+			gpios = <&pinctrl 6 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
+		// WLAN 5G (8) - green:wlan-1
+		led@8 {
+			label = "green:wlan-1";
+			gpios = <&pinctrl 8 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
+		// WPS 2G (26) - green:wps
+		led@26 {
+			label = "green:wps";
+			gpios = <&pinctrl 26 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
+		// WPS 5G (9) - green:wps-1
+		led@9 {
+			label = "green:wps-1";
+			gpios = <&pinctrl 9 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+
+		// Phone/VoIP (5) - green:phone (ACTIVE_HIGH)
+		led@5 {
+			label = "green:phone";
+			gpios = <&pinctrl 5 GPIO_ACTIVE_HIGH>;
+			default-state = "off";
+		};
+
+		// USB (27) - green:usb
+		led@27 {
+			label = "green:usb";
+			gpios = <&pinctrl 27 GPIO_ACTIVE_LOW>;
+			default-state = "off";
+		};
+	};
+};
+
+&pinctrl {
+	status = "okay";
+};
+
+&pcie1 {
+	status = "okay";
+};
+
+&snfi {
+	status = "okay";
+};
+
+&eth {
+	status = "okay";
+};
+
+&gdm1 {
+	status = "okay";
+};
+
+&spi_nand {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		partition@0 {
+			label = "u-boot";
+			reg = <0x000000 0x100000>;
+		};
+
+		partition@100000 {
+			label = "ubi";
+			reg = <0x100000 0x000000>;
+		};
+	};
+};
