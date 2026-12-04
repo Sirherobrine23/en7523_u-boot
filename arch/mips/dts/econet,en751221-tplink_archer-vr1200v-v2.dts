@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/dts-v1/;
+
+#include "econet,en751221.dtsi"
+
+/ {
+	model = "TP-Link Archer VR1200v (v2)";
+	compatible = "tplink,archer-vr1200v-v2", "econet,en751221";
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x8000000>;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&eth {
+	status = "okay";
+};
+
+&gdm1 {
+	status = "okay";
+};
+
+&switch0 {
+	status = "okay";
+};
+
+&spi0 {
+	status = "okay";
+
+	nand: flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <25000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <2>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "u-boot";
+				reg = <0x0 0x100000>;
+			};
+
+			partition@1c0000 {
+				label = "ubi";
+				reg = <0x1c0000 0x3c80000>;
+			};
+
+			partition@3e40000 {
+				label = "unused";
+				reg = <0x3e40000 0x1a0000>;
+				read-only;
+			};
+
+			partition@3fe0000 {
+				label = "reserve";
+				reg = <0x3fe0000 0x20000>;
+				read-only;
+			};
+
+			partition@4000000 {
+				label = "openwrt_ubi";
+				reg = <0x4000000 0x34a0000>;
+				read-only;
+			};
+		};
+	};
+};
