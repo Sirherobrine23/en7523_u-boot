@@ -1,0 +1,13 @@
+loadaddr=0x82000000
+ipaddr=192.168.1.1
+serverip=192.168.1.10
+
+bootconf=config-1
+bootfile=openwrt-airoha-en7528-generic-initramfs-kernel.bin
+bootloaderfile=openwrt-airoha-en7528-generic-tcboot.bin
+
+boot_tftp=tftpboot $loadaddr $bootfile && bootm $loadaddr#$bootconf
+
+# Unknown board/flash layout: use a board-specific target for installation.
+bootcmd=run boot_tftp
+bootdelay=3
