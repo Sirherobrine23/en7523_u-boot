@@ -8,3 +8,11 @@ F: arch/mips/dts/econet,en7528-tplink-xc220-g3v.dts
 F: include/configs/en7528.h
 F: doc/board/airoha/en7528.rst
 F: tools/build-en7528-xc220-g3v.sh
+
+ZYXEL EX3301-T0
+M: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
+S: Maintained
+F: arch/mips/dts/econet,en751627-zyxel_ex3301-t0.dts
+F: configs/en751627_zyxel_ex3301-t0_defconfig
+F: defenvs/en751627_zyxel_ex3301-t0_env
+F: doc/board/airoha/en751627-zyxel_ex3301-t0.rst

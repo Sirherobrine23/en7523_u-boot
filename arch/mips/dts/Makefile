@@ -21,6 +21,7 @@ dtb-$(CONFIG_TARGET_EN751221) += \
 	econet,en751221-nokia_g240g-e.dtb \
 	econet,en751221-tplink_archer-xr500v-v1.dtb
 dtb-$(CONFIG_TARGET_EN751627) += \
+	econet,en751627-zyxel_ex3301-t0.dtb \
 	econet,en751627-reference.dtb \
 	econet,en751627-zyxel_vmg8623-t50b.dtb
 dtb-$(CONFIG_TARGET_EN7528) += \

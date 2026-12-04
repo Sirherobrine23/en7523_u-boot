@@ -1,0 +1,98 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/dts-v1/;
+
+#include "econet,en751627.dtsi"
+
+/ {
+	model = "Zyxel EX3301-T0";
+	compatible = "zyxel,ex3301-t0", "econet,en751627";
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x10000000>;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&eth {
+	status = "okay";
+};
+
+&gdm1 {
+	status = "okay";
+};
+
+&switch {
+	status = "okay";
+};
+
+&spi0 {
+	status = "okay";
+
+	nand: flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <25000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <2>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "u-boot";
+				reg = <0x0 0x100000>;
+			};
+
+			partition@100000 {
+				label = "ubi";
+				reg = <0x100000 0x4da0000>;
+			};
+
+			partition@4ea0000 {
+				label = "wwan";
+				reg = <0x4ea0000 0x100000>;
+				read-only;
+			};
+
+			partition@4fa0000 {
+				label = "factory_data";
+				reg = <0x4fa0000 0x400000>;
+				read-only;
+			};
+
+			partition@53a0000 {
+				label = "rom-d";
+				reg = <0x53a0000 0x100000>;
+				read-only;
+			};
+
+			partition@54a0000 {
+				label = "misc";
+				reg = <0x54a0000 0x2000000>;
+				read-only;
+			};
+
+			partition@74a0000 {
+				label = "factory";
+				reg = <0x74a0000 0x80000>;
+				read-only;
+			};
+
+			partition@7520000 {
+				label = "reservearea";
+				reg = <0x7520000 0xc0000>;
+				read-only;
+			};
+		};
+	};
+};
