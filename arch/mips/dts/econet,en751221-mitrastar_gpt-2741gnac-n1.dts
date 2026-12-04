@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: GPL-2.0
+/dts-v1/;
+
+#include "econet,en751221.dtsi"
+
+/ {
+	model = "Mitrastar GPT-2741GNAC-N1";
+	compatible = "mitrastar,gpt-2741gnac-n1", "econet,en751221";
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x10000000>;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	keys {
+		compatible = "gpio-keys-polled";
+		poll-interval = <100>;
+
+		reset {
+			label = "reset";
+			linux,code = <KEY_RESTART>;
+			gpios = <&pinctrl 0 GPIO_ACTIVE_LOW>;
+			debounce-interval = <60>;
+		};
+
+		wps5 {
+			label = "wps5";
+			linux,code = <KEY_WPS_BUTTON>;
+			gpios = <&pinctrl 5 GPIO_ACTIVE_LOW>;
+			debounce-interval = <60>;
+		};
+
+		wps2 {
+			label = "wps2";
+			linux,code = <KEY_WPS_BUTTON>;
+			gpios = <&pinctrl 6 GPIO_ACTIVE_LOW>;
+			debounce-interval = <60>;
+		};
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led_power: led-2 {
+			color = <LED_COLOR_ID_BLUE>;
+			function = LED_FUNCTION_STATUS;
+			function-enumerator = <2>;
+			gpios = <&pinctrl 2 GPIO_ACTIVE_LOW>;
+		};
+
+		led_pon: led-11 {
+			color = <LED_COLOR_ID_RED>;
+			function = LED_FUNCTION_STATUS;
+			function-enumerator = <11>;
+			gpios = <&pinctrl 11 GPIO_ACTIVE_LOW>;
+		};
+
+		led-24 {
+			color = <LED_COLOR_ID_BLUE>;
+			function = LED_FUNCTION_STATUS;
+			function-enumerator = <24>;
+			gpios = <&pinctrl 24 GPIO_ACTIVE_LOW>;
+		};
+
+		led-25 {
+			color = <LED_COLOR_ID_RED>;
+			function = LED_FUNCTION_STATUS;
+			function-enumerator = <25>;
+			gpios = <&pinctrl 25 GPIO_ACTIVE_LOW>;
+		};
+
+		led-26 {
+			color = <LED_COLOR_ID_GREEN>;
+			function = LED_FUNCTION_STATUS;
+			function-enumerator = <26>;
+			gpios = <&pinctrl 26 GPIO_ACTIVE_LOW>;
+		};
+	};
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&eth {
+	status = "okay";
+};
+
+&gdm1 {
+	status = "okay";
+};
+
+&switch0 {
+	status = "okay";
+};
+
+&spi0 {
+	status = "okay";
+
+	nand: flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <25000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <2>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "u-boot";
+				reg = <0x0 0x100000>;
+			};
+
+			partition@100000 {
+				label = "ubi";
+				reg = <0x100000 0x6320000>;
+			};
+
+			partition@6420000 {
+				label = "data";
+				reg = <0x6420000 0x400000>;
+				read-only;
+			};
+
+			partition@6820000 {
+				label = "bosa_main";
+				reg = <0x6820000 0x200000>;
+				read-only;
+			};
+
+			partition@6a20000 {
+				label = "bosa_backup";
+				reg = <0x6a20000 0x200000>;
+				read-only;
+			};
+
+			partition@6c20000 {
+				label = "app";
+				reg = <0x6c20000 0x900000>;
+				read-only;
+			};
+
+			partition@7520000 {
+				label = "reservearea";
+				reg = <0x7520000 0x80000>;
+				read-only;
+			};
+
+			partition@75a0000 {
+				label = "romd";
+				reg = <0x75a0000 0x20000>;
+				read-only;
+			};
+
+			partition@75c0000 {
+				label = "second_romfile";
+				reg = <0x75c0000 0x20000>;
+				read-only;
+			};
+		};
+	};
+};
