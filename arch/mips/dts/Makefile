@@ -7,6 +7,7 @@ dtb-$(CONFIG_TARGET_MALTA) += mti,malta.dtb
 dtb-$(CONFIG_TARGET_PIC32MZDASK) += pic32mzda_sk.dtb
 dtb-$(CONFIG_TARGET_XILFPGA) += nexys4ddr.dtb
 dtb-$(CONFIG_TARGET_EN751221) += \
+	econet,en751221-chinamobile_gs3101.dtb \
 	econet,en751221-reference.dtb \
 	econet,en751221-nokia_g240g-e.dtb \
 	econet,en751221-tplink_archer-xr500v-v1.dtb
