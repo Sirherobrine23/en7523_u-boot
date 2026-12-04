@@ -29,6 +29,7 @@ dtb-$(CONFIG_TARGET_EN7528) += \
 	econet,en7528-dasan_h660gm-a-airtel.dtb \
 	econet,en7528-dasan_h660gm-a-generic.dtb \
 	econet,en7528-jiofiber_jcow414.dtb \
+	econet,en7528-jiofiber_jcow407.dtb \
 	econet,en7528-reference.dtb \
 	econet,en7528-tplink-xc220-g3v.dtb
 dtb-$(CONFIG_TARGET_EN7580) += econet,en7580-xgz030.dtb
