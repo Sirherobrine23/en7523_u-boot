@@ -1,0 +1,74 @@
+loadaddr=0x82000000
+ipaddr=192.168.1.1
+serverip=192.168.1.10
+
+bootconf=config-1
+bootfile=openwrt-airoha-en751221-smartfiber_xp8421-b-initramfs-kernel.bin
+bootloaderfile=openwrt-airoha-en751221-smartfiber_xp8421-b-tcboot.bin
+
+boot_tftp=tftpboot $loadaddr $bootfile && bootm $loadaddr#$bootconf
+
+oemfile=en751221-smartfiber_xp8421-b-oem-prefix.bin
+oemsize=0x80000
+factoryfile=en751221-smartfiber_xp8421-b-factory.bin
+factory_size=0x1c0000
+
+# Set bootloader_crc, oem_crc and factory_crc from the verified host files.
+load_uboot=\
+  mw.b 0x82000000 0xff 0x100000 && \
+  tftpboot 0x82000000 ${bootloaderfile} && \
+  itest ${filesize} -gt 0 && itest ${filesize} -le 100000 && \
+  crc32 -v 0x82000000 ${filesize} bootloader_crc
+
+load_oem=\
+  tftpboot 0x82100000 ${oemfile} && \
+  itest ${filesize} == ${oemsize} && \
+  crc32 -v 0x82100000 ${oemsize} oem_crc
+
+load_factory=\
+  tftpboot 0x82300000 ${factoryfile} && \
+  itest ${filesize} == ${factory_size} && \
+  crc32 -v 0x82300000 ${factory_size} factory_crc
+
+flash_uboot=\
+  mtd erase u-boot && \
+  mtd write u-boot 0x82000000 0 0x100000 && \
+  mtd read u-boot 0x83000000 0 0x100000 && \
+  cmp.b 0x82000000 0x83000000 0x100000
+
+upgrade_uboot=run load_uboot && run flash_uboot
+
+# Detach the environment attachment before erasing the UBI partition.
+create_ubi=\
+  ubi detach; \
+  mtd erase ubi && ubi part ubi && \
+  ubi create oem ${oemsize} static && \
+  ubi write 0x82100000 oem ${oemsize} && \
+  ubi read 0x83000000 oem ${oemsize} && \
+  cmp.b 0x82100000 0x83000000 ${oemsize} && \
+  ubi create factory ${factory_size} static && \
+  ubi write 0x82300000 factory ${factory_size} && \
+  ubi read 0x83000000 factory ${factory_size} && \
+  cmp.b 0x82300000 0x83000000 ${factory_size} && \
+  ubi create ubootenv 0x1f000 static && \
+  ubi create ubootenv2 0x1f000 static
+
+format_ubi_part=\
+  run load_uboot && run load_oem && run load_factory && \
+  bin2mac ethaddr 0x8210ff48 6 && run create_ubi && \
+  run init_env && run flash_uboot
+
+# Save both redundant environments before replacing the OEM bootloader.
+init_env=setenv init_env && saveenv && saveenv
+ubi_read_openwrt=ubi read $loadaddr fit
+boot_openwrt=if run ubi_read_openwrt; then bootm $loadaddr#$bootconf; fi; run boot_tftp
+boot_ubi=ubi part ubi && run boot_openwrt
+bootcmd=if env exists init_env; then run init_env; fi; run boot_ubi
+bootdelay=3
+bootmenu_default=0
+bootmenu_delay=3
+bootmenu_0=Boot OpenWrt.=run boot_ubi
+bootmenu_1=Boot recovery via TFTP.=run boot_tftp
+bootmenu_2=Migrate to UBI (requires verified OEM backup and bootloader).=run format_ubi_part
+bootmenu_3=Upgrade U-Boot.=run upgrade_uboot
+bootmenu_4=Reboot.=reset
