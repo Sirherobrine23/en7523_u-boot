@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/dts-v1/;
+
+#include "econet,en751221.dtsi"
+
+/ {
+	model = "Nokia G-140W-F";
+	compatible = "nokia,g140w-f", "econet,en751221";
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x10000000>;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&eth {
+	status = "okay";
+};
+
+&gdm1 {
+	status = "okay";
+};
+
+&switch0 {
+	status = "okay";
+};
+
+&spi0 {
+	status = "okay";
+
+	nand: flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <25000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <2>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "u-boot";
+				reg = <0x0 0x100000>;
+			};
+
+			partition@100000 {
+				label = "ubi";
+				reg = <0x100000 0x5280000>;
+			};
+
+			partition@5380000 {
+				label = "config";
+				reg = <0x5380000 0x800000>;
+				read-only;
+			};
+
+			partition@5b80000 {
+				label = "log";
+				reg = <0x5b80000 0xc00000>;
+				read-only;
+			};
+
+			partition@6780000 {
+				label = "extfs";
+				reg = <0x6780000 0x600000>;
+				read-only;
+			};
+
+			partition@6d80000 {
+				label = "bosa";
+				reg = <0x6d80000 0x40000>;
+				read-only;
+			};
+
+			partition@6dc0000 {
+				label = "flag";
+				reg = <0x6dc0000 0x40000>;
+				read-only;
+			};
+
+			partition@6e00000 {
+				label = "flagback";
+				reg = <0x6e00000 0x40000>;
+				read-only;
+			};
+
+			partition@6e40000 {
+				label = "ri";
+				reg = <0x6e40000 0x40000>;
+				read-only;
+			};
+
+			partition@6e80000 {
+				label = "riback";
+				reg = <0x6e80000 0x40000>;
+				read-only;
+			};
+		};
+	};
+};

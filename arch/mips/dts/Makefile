@@ -10,6 +10,7 @@ dtb-$(CONFIG_TARGET_EN751221) += \
 	econet,en751221-chinamobile_gs3101.dtb \
 	econet,en751221-generic.dtb \
 	econet,en751221-jiuzhou_en7526gt.dtb \
+	econet,en751221-nokia_g140w-f.dtb \
 	econet,en751221-reference.dtb \
 	econet,en751221-nokia_g240g-e.dtb \
 	econet,en751221-tplink_archer-xr500v-v1.dtb
