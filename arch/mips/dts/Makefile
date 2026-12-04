@@ -16,6 +16,7 @@ dtb-$(CONFIG_TARGET_EN751221) += \
 	econet,en751221-mitrastar_gpt-2741gnac-n1.dtb \
 	econet,en751221-smartfiber_xp8421-b.dtb \
 	econet,en751221-tplink_archer-vr1200v-v2.dtb \
+	econet,en751221-zyxel_pmg5617ga.dtb \
 	econet,en751221-reference.dtb \
 	econet,en751221-nokia_g240g-e.dtb \
 	econet,en751221-tplink_archer-xr500v-v1.dtb

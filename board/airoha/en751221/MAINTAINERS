@@ -77,3 +77,11 @@ F: arch/mips/dts/econet,en751221-tplink_archer-vr1200v-v2.dts
 F: configs/en751221_tplink_archer-vr1200v-v2_defconfig
 F: defenvs/en751221_tplink_archer-vr1200v-v2_env
 F: doc/board/airoha/en751221-tplink_archer-vr1200v-v2.rst
+
+ZYXEL PMG5617GA
+M: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
+S: Maintained
+F: arch/mips/dts/econet,en751221-zyxel_pmg5617ga.dts
+F: configs/en751221_zyxel_pmg5617ga_defconfig
+F: defenvs/en751221_zyxel_pmg5617ga_env
+F: doc/board/airoha/en751221-zyxel_pmg5617ga.rst

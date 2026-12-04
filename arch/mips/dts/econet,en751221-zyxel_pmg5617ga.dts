@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/dts-v1/;
+
+#include "econet,en751221.dtsi"
+
+/ {
+	model = "Zyxel PMG5617GA";
+	compatible = "zyxel,pmg5617ga", "econet,en751221";
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x8000000>;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&eth {
+	status = "okay";
+};
+
+&gdm1 {
+	status = "okay";
+};
+
+&switch0 {
+	status = "okay";
+};
+
+&spi0 {
+	status = "okay";
+
+	nand: flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <25000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <2>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "u-boot";
+				reg = <0x0 0x100000>;
+			};
+
+			partition@100000 {
+				label = "ubi";
+				reg = <0x100000 0x6e40000>;
+			};
+
+			partition@6f40000 {
+				label = "wwan";
+				reg = <0x6f40000 0x100000>;
+				read-only;
+			};
+
+			partition@7040000 {
+				label = "factory_data";
+				reg = <0x7040000 0x400000>;
+				read-only;
+			};
+
+			partition@7440000 {
+				label = "rom-d";
+				reg = <0x7440000 0x100000>;
+				read-only;
+			};
+
+			partition@7540000 {
+				label = "reservearea";
+				reg = <0x7540000 0x80000>;
+				read-only;
+			};
+		};
+	};
+};
