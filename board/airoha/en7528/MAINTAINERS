@@ -31,3 +31,11 @@ F: arch/mips/dts/econet,en7528-dasan_h660gm-a-airtel.dts
 F: configs/en7528_dasan_h660gm-a-airtel_defconfig
 F: defenvs/en7528_dasan_h660gm-a-airtel_env
 F: doc/board/airoha/en7528-dasan_h660gm-a-airtel.rst
+
+DASAN H660GM-A (GENERIC)
+M: Matheus Sampaio Queiroga <srherobrine20@gmail.com>
+S: Maintained
+F: arch/mips/dts/econet,en7528-dasan_h660gm-a-generic.dts
+F: configs/en7528_dasan_h660gm-a-generic_defconfig
+F: defenvs/en7528_dasan_h660gm-a-generic_env
+F: doc/board/airoha/en7528-dasan_h660gm-a-generic.rst
