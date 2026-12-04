@@ -18,9 +18,8 @@ config TARGET_EN751627
 	select MIPS_TUNE_1004KC
 	select PINCTRL_AIROHA_EN751627
 	select MIPS_SKIP_CP0_COUNT_CLEAR
-	help
-	  EN7516/EN7527 shares most peripheral support with EN7528 but boots
-	  big-endian. Early DDR/flash boot stages are built outside U-Boot.
+	select MIPS_CACHE_SETUP
+	select MIPS_CACHE_DISABLE
 
 config TARGET_EN7528
 	bool "Airoha EN7528 SoC"
@@ -29,6 +28,8 @@ config TARGET_EN7528
 	select MIPS_TUNE_1004KC
 	select MIPS_SKIP_CP0_COUNT_CLEAR
 	select PINCTRL_AIROHA_EN7528
+  select MIPS_CACHE_SETUP
+  select MIPS_CACHE_DISABLE
 
 config TARGET_EN7580
 	bool "Airoha EN7580 SoC"
@@ -37,9 +38,8 @@ config TARGET_EN7580
 	select MIPS_TUNE_1004KC
 	select PINCTRL_AIROHA_EN7580
 	select MIPS_SKIP_CP0_COUNT_CLEAR
-	help
-	  Select support for the little-endian MIPS32r2 EN7580 family.
-	  U-Boot proper is entered after the external early-boot/DRAM stage.
+	select MIPS_CACHE_SETUP
+	select MIPS_CACHE_DISABLE
 
 endchoice
 
