@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/dts-v1/;
+
+#include "econet,en751221.dtsi"
+
+/ {
+	model = "Genexis Platinum 4410";
+	compatible = "genexis,platinum-4410", "econet,en751221";
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x04000000>;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&eth {
+	status = "okay";
+};
+
+&gdm1 {
+	status = "okay";
+};
+
+&switch0 {
+	status = "okay";
+};
+
+&spi0 {
+	status = "okay";
+
+	nand: flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <25000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <2>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "u-boot";
+				reg = <0x0 0x100000>;
+			};
+
+			partition@100000 {
+				label = "ubi";
+				reg = <0x100000 0x1f80000>;
+			};
+
+			partition@2080000 {
+				label = "yaffs";
+				reg = <0x2080000 0x2900000>;
+				read-only;
+			};
+
+			partition@4980000 {
+				label = "unknown";
+				reg = <0x4980000 0x24c0000>;
+				read-only;
+			};
+
+			partition@6e40000 {
+				label = "reservearea";
+				reg = <0x6e40000 0x1c0000>;
+				read-only;
+			};
+		};
+	};
+};
