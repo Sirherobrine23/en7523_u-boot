@@ -8,11 +8,13 @@ dtb-$(CONFIG_TARGET_PIC32MZDASK) += pic32mzda_sk.dtb
 dtb-$(CONFIG_TARGET_XILFPGA) += nexys4ddr.dtb
 dtb-$(CONFIG_TARGET_EN751221) += \
 	econet,en751221-reference.dtb \
+	econet,en751221-nokia_g240g-e.dtb \
 	econet,en751221-tplink_archer-xr500v-v1.dtb
-dtb-$(CONFIG_TARGET_EN751627) += econet,en751627-reference.dtb
+dtb-$(CONFIG_TARGET_EN751627) += \
+	econet,en751627-reference.dtb \
+	econet,en751627-zyxel_vmg8623-t50b.dtb
 dtb-$(CONFIG_TARGET_EN7528) += \
 	econet,en7528-reference.dtb \
-	econet,en751221-nokia_g240g-e.dts \
 	econet,en7528-tplink-xc220-g3v.dtb
 dtb-$(CONFIG_TARGET_EN7580) += econet,en7580-xgz030.dtb
 dtb-$(CONFIG_BOARD_BROADCOM_BCM968380GERG) += brcm,bcm968380gerg.dtb
