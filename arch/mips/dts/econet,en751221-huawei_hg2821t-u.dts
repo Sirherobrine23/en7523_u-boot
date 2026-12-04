@@ -1,0 +1,110 @@
+// SPDX-License-Identifier: (GPL-2.0-only OR BSD-2-Clause)
+/dts-v1/;
+
+#include "econet,en751221.dtsi"
+
+/ {
+	model = "Huawei HG2821T-U";
+	compatible = "huawei,hg2821t-u", "econet,en751221";
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x1c000000>;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&eth {
+	status = "okay";
+};
+
+&gdm1 {
+	status = "okay";
+};
+
+&switch0 {
+	status = "okay";
+};
+
+&spi0 {
+	status = "okay";
+
+	nand: flash@0 {
+		compatible = "spi-nand";
+		reg = <0>;
+		spi-max-frequency = <25000000>;
+		spi-tx-bus-width = <1>;
+		spi-rx-bus-width = <2>;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "u-boot";
+				reg = <0x0 0x100000>;
+			};
+
+			partition@200000 {
+				label = "ubi";
+				reg = <0x200000 0x7800000>;
+			};
+
+			partition@7a00000 {
+				label = "configuration_a";
+				reg = <0x7a00000 0x200000>;
+				read-only;
+			};
+
+			partition@7c00000 {
+				label = "configuration_b";
+				reg = <0x7c00000 0xa00000>;
+				read-only;
+			};
+
+			partition@8600000 {
+				label = "userlocalct";
+				reg = <0x8600000 0x400000>;
+				read-only;
+			};
+
+			partition@8a00000 {
+				label = "userdata";
+				reg = <0x8a00000 0x600000>;
+				read-only;
+			};
+
+			partition@9000000 {
+				label = "framework1";
+				reg = <0x9000000 0x800000>;
+				read-only;
+			};
+
+			partition@9800000 {
+				label = "framework2";
+				reg = <0x9800000 0x800000>;
+				read-only;
+			};
+
+			partition@a000000 {
+				label = "apps";
+				reg = <0xa000000 0x4a00000>;
+				read-only;
+			};
+
+			partition@ea00000 {
+				label = "reservearea";
+				reg = <0xea00000 0x100000>;
+				read-only;
+			};
+		};
+	};
+};
