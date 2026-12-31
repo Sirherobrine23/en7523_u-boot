@@ -5,7 +5,8 @@ bootled_pwr=green:power
 
 bootconf=config-1
 bootfile=openwrt-airoha-en7523-zyxel_px3321-t1-initramfs-kernel.bin
-bootloaderfile=openwrt-airoha-en7523-zyxel_px3321-t1-tcboot.bin
+bootloaderfile=openwrt-airoha-en7523-zyxel_px3321-t1-bootloader.bin
+fipfile=openwrt-airoha-en7523-zyxel_px3321-t1-bootloader-bl31.fip
 
 boot_tftp=tftpboot $loadaddr $bootfile && bootm $loadaddr#$bootconf
 ubi_read_openwrt=ubi read $loadaddr fit
@@ -13,9 +14,12 @@ ubi_read_openwrt=ubi read $loadaddr fit
 boot_openwrt=led $bootled_pwr blink 255; run ubi_read_openwrt && bootm $loadaddr#$bootconf || echo Install openwrt ; run boot_tftp; led $bootled_pwr on
 boot_ubi=ubi part ubi && run boot_openwrt
 
-upgrade_uboot=\
-  mw.b 0x85000000 0xff 0x100000 && tftpboot 0x85000000 ${bootloaderfile} && \
-  mtd erase u-boot && mtd write u-boot 0x85000000
+ubi_write_fip=ubi check fip || ubi create fip 0x100000 static && ubi write $loadaddr fip 0x$filesize
+upgrade_fip=tftpboot $loadaddr ${fipfile} && ubi part ubi && run ubi_write_fip
+upgrade_bl2=\
+  mw.b $loadaddr 0xff 0x100000 && tftpboot $loadaddr ${bootloaderfile} && \
+  mtd erase u-boot && mtd write u-boot $loadaddr
+upgrade_uboot=run upgrade_fip && run upgrade_bl2
 
 format_ubi_part=\
   ubi detach; \
@@ -25,6 +29,7 @@ format_ubi_part=\
   mtd erase ubi && ubi part ubi && \
   ubi create ubootenv 0x4800 && \
   ubi create ubootenv2 0x4800 && \
+  ubi create fip 0x100000 static && \
   ubi create art 0x240000 && ubi write 0x85100000 art 0x240000 && \
   env import -b 0x8517bffc 0x040000 ethaddr GponSerialNumber SerialNumber; \
   saveenv && saveenv && run upgrade_uboot

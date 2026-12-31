@@ -5,7 +5,8 @@ bootled_pwr=green:power
 
 bootconf=config-1
 bootfile=openwrt-airoha-en7523-tplink_ex530v-v1-initramfs-kernel.bin
-bootloaderfile=openwrt-airoha-en7523-tplink_ex530v-v1-tcboot.bin
+bootloaderfile=openwrt-airoha-en7523-tplink_ex530v-v1-bootloader.bin
+fipfile=openwrt-airoha-en7523-tplink_ex530v-v1-bootloader-bl31.fip
 
 boot_tftp=tftpboot $loadaddr $bootfile && bootm $loadaddr#$bootconf
 ubi_read_openwrt=ubi read $loadaddr fit
@@ -13,14 +14,18 @@ ubi_read_openwrt=ubi read $loadaddr fit
 boot_openwrt=led $bootled_pwr blink 255; run ubi_read_openwrt && bootm $loadaddr#$bootconf || echo Install openwrt ; run boot_tftp ; led $bootled_pwr on
 boot_ubi=ubi part ubi && run boot_openwrt
 
-upgrade_uboot=\
-  mw.b 0x85000000 0xff 0x100000 && tftpboot 0x85000000 ${bootloaderfile} && \
-  mtd erase u-boot && mtd write u-boot 0x85000000
+ubi_write_fip=ubi check fip || ubi create fip 0x100000 static && ubi write $loadaddr fip 0x$filesize
+upgrade_fip=tftpboot $loadaddr ${fipfile} && ubi part ubi && run ubi_write_fip
+upgrade_bl2=\
+  mw.b $loadaddr 0xff 0x100000 && tftpboot $loadaddr ${bootloaderfile} && \
+  mtd erase u-boot && mtd write u-boot $loadaddr
+upgrade_uboot=run upgrade_fip && run upgrade_bl2
 
 format_ubi_part=\
   ubi detach; \
   mtd read spi-nand0 0x85100000 0xa0000 0x400000 && \
   mtd erase ubi && ubi part ubi && \
+  ubi create fip 0x100000 static && \
   ubi create art 0x400000 && ubi write 0x85100000 art 0x400000
 
 bootcmd=run boot_ubi
@@ -32,4 +37,5 @@ bootmenu_title=      34m( ( ( mOpenWrt34m ) ) )
 bootmenu_0=Run default boot command.=run boot_openwrt
 bootmenu_1=Boot system via TFTP.=run boot_tftp ; run bootmenu_confirm_return
 bootmenu_3=Format UBI partition for ex530v.=run format_ubi_part
+bootmenu_4=Upgrade u-boot.=run upgrade_uboot
 bootmenu_5=Reboot.=reset
