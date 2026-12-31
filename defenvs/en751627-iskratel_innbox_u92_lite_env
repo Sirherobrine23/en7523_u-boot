@@ -1,0 +1,25 @@
+loadaddr=0x89000000
+ipaddr=192.168.1.1
+serverip=192.168.1.10
+bootled_pwr=green:status-8
+
+bootconf=config-1
+
+bootfile=openwrt-airoha-en751627-iskratel_innbox-u92-lite-initramfs-kernel.bin
+bootloaderfile=openwrt-airoha-en751627-iskratel_innbox-u92-lite-tcboot.bin
+
+boot_tftp=tftpboot $loadaddr $bootfile && bootm $loadaddr#$bootconf
+ubi_read_openwrt=ubi read $loadaddr fit
+
+boot_openwrt=led $bootled_pwr blink 255; run ubi_read_openwrt && bootm $loadaddr#$bootconf; echo Install openwrt ; run boot_tftp ; led $bootled_pwr on
+boot_ubi=ubi part ubi && run boot_openwrt
+
+bootcmd=run boot_ubi
+bootdelay=3
+bootmenu_confirm_return=askenv - Press ENTER to return to menu ; bootmenu 20
+bootmenu_default=0
+bootmenu_delay=3
+bootmenu_title=      34m( ( ( mOpenWrt34m ) ) )
+bootmenu_0=Run default boot command.=run boot_openwrt
+bootmenu_1=Boot system via TFTP.=run boot_tftp ; run bootmenu_confirm_return
+bootmenu_5=Reboot.=reset
