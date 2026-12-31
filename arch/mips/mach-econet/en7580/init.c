@@ -14,9 +14,9 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-#define EN7580_RESET_CONTROL		0xbfb00040UL
-#define EN7580_LOWMEM_MAX_MB		448U
-#define NP_SCU_BASE			((void __iomem *)CKSEG1ADDR(0x1fb00000))
+#define EN7580_RESET_CONTROL	0xbfb00040UL
+#define LOWMEM_MAX_MB			448U
+#define NP_SCU_BASE				((void __iomem *)CKSEG1ADDR(0x1fb00000))
 
 int dram_init(void)
 {
@@ -40,8 +40,8 @@ int dram_init(void)
 	 * Keep U-Boot proper in directly addressable low memory for now.
 	 */
 	gd->ram_size = size_mb * SZ_1M;
-	if (size_mb > EN7580_LOWMEM_MAX_MB)
-		gd->ram_size = EN7580_LOWMEM_MAX_MB * SZ_1M;
+	if (size_mb > LOWMEM_MAX_MB)
+		gd->ram_size = LOWMEM_MAX_MB * SZ_1M;
 
 	return 0;
 }
@@ -63,12 +63,12 @@ int dram_init_banksize(void)
 	gd->bd->bi_dram[1].start = 0;
 	gd->bd->bi_dram[1].size = 0;
 
-	if (size_mb > EN7580_LOWMEM_MAX_MB) {
+	if (size_mb > LOWMEM_MAX_MB) {
 		gd->bd->bi_dram[0].start = gd->ram_base;
-		gd->bd->bi_dram[0].size = EN7580_LOWMEM_MAX_MB * SZ_1M;
+		gd->bd->bi_dram[0].size = LOWMEM_MAX_MB * SZ_1M;
 
 		gd->bd->bi_dram[1].start = 0x9c000000;
-		gd->bd->bi_dram[1].size = (size_mb - EN7580_LOWMEM_MAX_MB) * SZ_1M;
+		gd->bd->bi_dram[1].size = (size_mb - LOWMEM_MAX_MB) * SZ_1M;
 	}
 
 	return 0;

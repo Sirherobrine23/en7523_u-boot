@@ -18,9 +18,10 @@
 
 DECLARE_GLOBAL_DATA_PTR;
 
-#define EN7528_RESET_CONTROL				0xbfb00040UL
-#define EN7528_SYS_GLOBAL_PARM				0xbfb00284UL
-#define NP_SCU_BASE		((void __iomem *)CKSEG1ADDR(0x1fb00000))
+#define EN7528_RESET_CONTROL		0xbfb00040UL
+#define EN7528_SYS_GLOBAL_PARM		0xbfb00284UL
+#define NP_SCU_BASE					((void __iomem *)CKSEG1ADDR(0x1fb00000))
+#define LOWMEM_MAX_MB				448U
 
 int dram_init(void)
 {
@@ -46,20 +47,31 @@ int dram_init(void)
 	}
 
 	gd->ram_size = (phys_size_t)size_mb * SZ_1M;
+	if (size_mb > LOWMEM_MAX_MB)
+		gd->ram_size = LOWMEM_MAX_MB * SZ_1M;
 
 	return 0;
 }
 
 int dram_init_banksize(void)
 {
-	int bank;
+	u32 value, size_mb;
+
+	value = __raw_readl((void __iomem *)EN7528_SYS_GLOBAL_PARM);
+	size_mb = ((value >> 20) & GENMASK(11, 0)) << 4;
 
 	gd->bd->bi_dram[0].start = gd->ram_base;
-	gd->bd->bi_dram[0].size = gd->ram_size;
+	gd->bd->bi_dram[0].size = size_mb * SZ_1M;
 
-	for (bank = 1; bank < CONFIG_NR_DRAM_BANKS; bank++) {
-		gd->bd->bi_dram[bank].start = 0;
-		gd->bd->bi_dram[bank].size = 0;
+	gd->bd->bi_dram[1].start = 0;
+	gd->bd->bi_dram[1].size = 0;
+
+	if (size_mb > LOWMEM_MAX_MB) {
+		gd->bd->bi_dram[0].start = gd->ram_base;
+		gd->bd->bi_dram[0].size = LOWMEM_MAX_MB * SZ_1M;
+
+		gd->bd->bi_dram[1].start = 0x9c000000;
+		gd->bd->bi_dram[1].size = (size_mb - LOWMEM_MAX_MB) * SZ_1M;
 	}
 
 	return 0;
